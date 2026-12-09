@@ -1,98 +1,135 @@
-# frontend-motion
+![Skills — cross-agent AI Agent Skills collection with shared installation tooling](docs/assets/banner.svg)
 
-[Português](README.pt-BR.md) · MIT · v1.0.0
+# Skills — Cross-Agent AI Agent Skills
 
-A universal [Agent Skills](https://agentskills.io/specification) skill exclusively for implementing, refactoring and optimizing frontend animations. One canonical implementation lives in [skills/frontend-motion/SKILL.md](skills/frontend-motion/SKILL.md); installation adapters never duplicate agent instructions.
+Independent, reusable skills for AI-assisted development. One canonical implementation per skill, shared cross-platform tooling, and explicit compatibility evidence.
 
-It edits the requested code, preserves design and business logic, reuses project motion conventions, researches suitable free examples and validates accessibility and performance using the tools available. It does not automatically activate other skills or require proprietary APIs, MCP servers or paid services.
+[![MIT license](https://img.shields.io/github/license/91wallace/Skills)](LICENSE)
+[![CI](https://github.com/91wallace/Skills/actions/workflows/validate.yml/badge.svg)](https://github.com/91wallace/Skills/actions/workflows/validate.yml)
+[![Latest release](https://img.shields.io/github/v/release/91wallace/Skills?label=release)](https://github.com/91wallace/Skills/releases)
+[![Installer compatibility](https://img.shields.io/github/actions/workflow/status/91wallace/Skills/validate.yml?label=cross-platform%20installers)](docs/validation.md)
+[![Agent Skills Standard](https://img.shields.io/badge/Agent_Skills-open_standard-687b55)](https://agentskills.io/specification)
 
-## Supported work
+[Quick start](#quick-start) · [Skill catalog](#skill-catalog) · [Architecture](#architecture) · [Compatibility](#cross-agent-compatibility) · [Documentation](#documentation) · [Português](README.pt-BR.md)
 
-React, Next.js, TypeScript, JavaScript, Tailwind CSS, Motion (`motion/react`), existing Framer Motion, spring physics, AnimatePresence, layout/layoutId, Rive (`@rive-app/react-canvas`), Lottie (`lottie-react`), CSS animations/transitions and Web Animations API. Select technology to fit the existing stack; no mandatory migration.
+## Why this collection exists
 
-Drawers, accordions, dialogs, popovers, page transitions, dropdowns, tooltips, cards, lists, tables, buttons, tabs, skeletons, loaders, icons, notifications, drag/swipe, scroll, state/entry/exit transitions, vectors and shared components are covered in [animation patterns](skills/frontend-motion/references/animation-patterns.md). Reduced motion, keyboard/focus behavior, reversibility, cleanup and mobile costs are covered in [performance](skills/frontend-motion/references/performance.md).
+Useful agent workflows often become tied to one tool, scattered prompt files or a single application. This collection packages focused engineering guidance as independent **AI Agent Skills**: portable instructions, supporting references loaded only when needed, and reproducible installation across agents.
 
-Permanent catalogs: [Motion Examples](https://motion.dev/examples), [Motion React docs](https://motion.dev/docs/react), [Motion Primitives](https://motion-primitives.com/), [React Bits](https://reactbits.dev/), [Magic UI](https://magicui.design/docs/components), [Aceternity UI](https://ui.aceternity.com/components), [Rive Marketplace](https://rive.app/marketplace/) and [LottieFiles](https://lottiefiles.com/free-animations/). [Source selection and licensing](skills/frontend-motion/references/sources.md) loads only when needed; offline original implementations remain supported.
+The first package addresses frontend animation. The shared infrastructure handles discovery, installation and validation; the skill owns animation decisions. That separation lets new skills evolve without duplicating installers or expanding unrelated agent context.
 
-## Install
+## Skill catalog
 
-Requirements: Git and Python 3.10+. On Windows the `py` launcher is supported. PyYAML is needed for validation and inspection of existing Hermes YAML configuration (`python -m pip install -r scripts/requirements-dev.txt`; use `py -3 -m pip` on Windows). No Node or animation runtime is needed to install this text skill.
+| Skill | What it implements | Version | Documentation |
+| --- | --- | --- | --- |
+| **[Frontend Motion](Frontend-Motion/README.md)** | Frontend animation, React/Next.js transitions, Motion React springs, UI microinteractions and accessibility | `1.0.0` | [English](Frontend-Motion/README.md) · [Português](Frontend-Motion/README.pt-BR.md) |
 
-Clone once and keep the checkout at a stable location:
+This is the complete current catalog. The installer discovers immediate child folders containing `SKILL.md`; future packages need no hardcoded installer registration. Run `python scripts/install.py list` to inspect the live catalog.
+
+## Real implementation, visible behavior
+
+![Real React animation demonstration: shared tab indicator, reversible spring drawer and accessible button state feedback](Frontend-Motion/assets/motion-demo.gif)
+
+Captured from the [executable React + Motion lab](Frontend-Motion/examples/motion-lab/README.md), with source and browser tests committed alongside it. [Static preview](Frontend-Motion/assets/demo-poster.png) · [WebM recording](Frontend-Motion/assets/motion-demo.webm) · [Capture method](Frontend-Motion/docs/demonstrations.md). This is a scripted real-time browser recording, not a performance benchmark or proof of every agent's runtime behavior.
+
+## Quick start
+
+Requirements: **Git, Python 3.10+ and PyYAML**. Node is needed only for the optional React lab.
 
 ```sh
-git clone https://github.com/91wallace/frontend-motion-skill.git
-cd frontend-motion-skill
+git clone https://github.com/91wallace/Skills.git
+cd Skills
 ```
 
-Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
-./scripts/install.ps1 install --agent all
+py -3 -m pip install -r scripts/requirements-dev.txt
+./scripts/install.ps1 install --skill frontend-motion --agent all
 ```
 
-Linux / macOS:
+**Linux / macOS**
 
 ```sh
-bash scripts/install.sh install --agent all
+python3 -m pip install -r scripts/requirements-dev.txt
+bash scripts/install.sh install --skill frontend-motion --agent all
 ```
 
-Select individual agents with `--agent codex`, `--agent antigravity`, `--agent claude`, `--agent opencode` or `--agent hermes`. Repeat `--agent` to select several. Antigravity CLI and IDE share one installation. With no agent argument the default is all five agent families.
+Install everything available with `--skill all`. Select one agent with `--agent codex`, `claude`, `antigravity`, `opencode` or `hermes`; repeat either flag for subsets. Add `--project /path/to/repository` for project scope. Review destinations before writing with `status --dry-run`.
 
-| Agent | Default global skill root | Project root |
+```sh
+bash scripts/install.sh list
+bash scripts/install.sh install --skill all --agent all
+bash scripts/install.sh update --skill frontend-motion --agent all
+bash scripts/install.sh uninstall --skill frontend-motion --agent all
+```
+
+On Windows substitute `./scripts/install.ps1`. Run `git pull --ff-only` before updating. [Installation guide](docs/installation.md) covers paths, profiles, symlinks, copy fallback, collision protection, version pinning and migration from the previous repository.
+
+## Cross-agent compatibility
+
+| Agent | Invocation for Frontend Motion | Evidence |
 | --- | --- | --- |
-| Codex CLI | `~/.agents/skills` | `.agents/skills` |
-| Antigravity CLI / IDE | `~/.gemini/config/skills` | `.agents/skills` |
-| Claude Code | `~/.claude/skills` | `.claude/skills` |
-| OpenCode | `~/.config/opencode/skills` | `.opencode/skills` |
-| Hermes Agent | `~/.hermes/skills` | `.hermes/skills` |
+| **Codex CLI** | `$frontend-motion` | Discovery/invocation confirmed; on-disk reading blocked in the recorded CLI environment |
+| **Claude Code** | `/frontend-motion` | Documented format/path support; runtime not tested |
+| **Antigravity CLI** | `/frontend-motion` | Discovery, expansion and reference reading tested |
+| **Antigravity IDE** | `/frontend-motion` | Documented shared installation path; runtime not tested |
+| **OpenCode** | Ask to use `frontend-motion` | Documented discovery support; runtime not tested |
+| **Hermes Agent** | `/frontend-motion` | Documented skill support; runtime not tested |
 
-Each root receives `frontend-motion/`. `--project /path/to/repository` selects project scope; run the agent from that project. For example:
+Shared installation adapters target all five agent families. This does not imply equivalent agent permissions, tooling or successful runtime testing. The compatibility badge reflects installer CI. [Evidence and official documentation](docs/validation.md) distinguish distribution tests from agent smoke tests.
 
-```sh
-bash scripts/install.sh install --agent all --project /path/to/repository
-bash scripts/install.sh status --agent all --dry-run
-bash scripts/install.sh install --agent codex --copy
-bash scripts/install.sh install --agent hermes --target hermes=/path/to/profile/skills
+## Architecture
+
+```text
+Skills/
+├── Frontend-Motion/
+│   ├── SKILL.md              # name: frontend-motion; metadata.version
+│   ├── references/           # Sources, animation patterns, performance
+│   ├── README.md / README.pt-BR.md
+│   ├── CHANGELOG.md / LICENSE
+│   ├── assets/               # Identity and real demonstration captures
+│   ├── docs/                 # Reproduction and evidence
+│   └── examples/motion-lab/  # Working React implementation + browser tests
+├── scripts/                  # Shared discovery, lifecycle, validation, tests
+├── docs/                     # Installation, architecture and evidence
+└── .github/workflows/        # Multi-OS validation + browser example checks
 ```
 
-The same arguments work with `./scripts/install.ps1` and `python scripts/install.py`. On Windows use quoted Windows paths and `py -3 scripts/install.py` if preferred.
-
-Links point to the canonical checkout. Where symlinks are unavailable, the installer falls back to a managed copy; `--copy` forces this mode. Copy manifests enable synchronization and detect local modifications. Rerunning installation is idempotent. Existing foreign or modified installations are preserved and reported; back them up and resolve the collision explicitly rather than forcing overwrite. Only this skill's verified installation leaf is removed. Other skills and agent settings are untouched.
-
-OpenCode can reuse `.agents/skills` or `.claude/skills`; Hermes can reuse project `.agents/skills` and configured external roots. The installer avoids creating an additional native installation when a recognized copy exists or is planned. A universal installation still exposes the same skill through both Codex and Claude compatibility roots to OpenCode; these required roots share identical content. Divergent copies stop preflight with a diagnostic. Installing globally and per project at the same time is intentionally left to the user; agent precedence applies.
-
-## Profiles and alternate locations
-
-The installer honors `CLAUDE_CONFIG_DIR`, `HERMES_HOME`, `XDG_CONFIG_HOME`, `OPENCODE_CONFIG_DIR` and `OPENCODE_CONFIG`. It inspects OpenCode JSON/JSONC local skill sources (array and legacy `skills.paths`) and Hermes `skills.create_dir` / `skills.external_dirs`, reusing an existing installation there. It detects existing Antigravity CLI legacy `~/.gemini/antigravity-cli/skills`, `~/.gemini/skills` and IDE `~/.gemini/antigravity/skills` roots. For one installation shared by CLI and IDE prefer the current default root.
-
-Codex's documented user skill root is `~/.agents/skills`, independent of `CODEX_HOME` config profiles. Profile selection should happen before installation: set the agent's documented environment variable, or pass `--target AGENT=SKILLS_ROOT` for a root already configured for discovery. `--target` does not make an arbitrary folder discoverable. The installer does not guess an inactive profile or edit configuration, enterprise policy, trust stores, plugins, URL catalogs or discovery manifests. For complex Antigravity manifests, OpenCode sources or external Claude `--add-dir` setups, inspect the agent's active sources and pass that directory explicitly. Use `status --dry-run` to review the selected destinations.
-
-Hermes project discovery requires a Git root and `hermes skills trust` from that project; this installer does not silently grant trust. Reload/restart the agent after installation; Antigravity CLI also supports `/skills reload`. Custom paths and agent security/version settings can affect discovery.
-
-## Update and uninstall
-
-```sh
-git pull --ff-only
-bash scripts/install.sh update --agent all
-bash scripts/install.sh uninstall --agent all
+```mermaid
+flowchart LR
+    A[Skill folders with SKILL.md] --> B[Discover and validate metadata]
+    B --> C[Select skills and agents]
+    C --> D[Preflight existing destinations]
+    D --> E[Canonical symlink or managed copy]
+    E --> F[Agent discovers skill by name]
+    F --> G[Load instructions when relevant]
+    G --> H[Read only task-specific references]
+    H --> I[Implement and validate in target project]
 ```
 
-Windows: substitute `./scripts/install.ps1` for `bash scripts/install.sh`. Repeat the same `--project` / `--target` and profile environment used at installation. Symlinks reflect checkout changes immediately; copies synchronize on update. Uninstall before moving/removing the checkout: link ownership is checked against its canonical source. User-edited managed copies are preserved on update and uninstall; save your edits and restore the original files/manifest or remove that specific backed-up installation manually. No cleanup of unrelated directories is performed.
+**Key decisions:**
 
-## Invoke
+- **One source, thin adapters.** Bash and PowerShell delegate to one Python engine; instructions do not fork per agent.
+- **Discovery from package metadata.** The title-cased source folder is a repository convention. Installation maps it to the exact lowercase frontmatter name required by the Agent Skills Standard.
+- **Progressive context loading.** Agents see metadata first, instructions when activated, and specialized references only for the current task. Repository docs and demo dependencies are not automatically injected into prompts.
+- **Defensive lifecycle.** Hash manifests identify edited copies; preflight protects foreign content; updates stage replacements and preserve unrelated skills/configuration.
+- **Independent evolution.** Each skill owns `metadata.version`, `CHANGELOG.md` and releases tagged `<skill-name>/v<version>`. Shared tooling evolves through ordinary repository commits. [Versioning and tradeoffs](docs/architecture.md).
 
-| Agent | Invocation |
-| --- | --- |
-| Codex CLI | `$frontend-motion Animate the existing drawer; preserve its design.` |
-| Antigravity CLI / IDE | `/frontend-motion Animate the existing drawer; preserve its design.` |
-| Claude Code | `/frontend-motion Animate the existing drawer; preserve its design.` |
-| OpenCode | Ask: `Use the frontend-motion skill to animate the existing drawer.` |
-| Hermes Agent | `/frontend-motion Animate the existing drawer; preserve its design.` |
+## Engineering quality
 
-Examples: “Add an interruptible spring to the cart drawer and retain Escape/focus handling”; “Refactor these tabs to a shared selection indicator without changing colors”; “Optimize the mobile scroll reveal and honor reduced motion”; “Integrate this licensed local Rive icon using its state machine.” Missing vector assets are reported with an exact expected path and a static fallback; an absent asset is never presented as finished.
+| Concern | Concrete implementation | Verifiable artifact |
+| --- | --- | --- |
+| AI agent engineering | Scoped instructions and on-demand references | [Frontend Motion entrypoint](Frontend-Motion/SKILL.md) |
+| Software architecture | Independent packages, shared discovery/lifecycle | [Discovery engine](scripts/skills.py) |
+| DX and cross-platform integration | Same CLI arguments in Bash/PowerShell, symlink/copy fallback | [Installer](scripts/install.py) |
+| Automation and CI/CD | Windows/Linux/macOS matrix and real browser interactions | [Workflow](.github/workflows/validate.yml) |
+| Performance and accessibility | Transform-first patterns, interruption, keyboard and live reduced-motion example | [Example tests](Frontend-Motion/examples/motion-lab/tests/interactions.spec.js) |
+| Open source maintenance | Bilingual docs, per-skill changes, reproducible captures, licensing boundaries | [Contribution guide](CONTRIBUTING.md) |
 
-## Validate and compatibility evidence
+These are design decisions and testable artifacts, not claims of production adoption, universal frame rates or measured token savings.
+
+## Validation
 
 ```sh
 python -m pip install -r scripts/requirements-dev.txt
@@ -101,10 +138,25 @@ python -m unittest discover -s scripts -p 'test_*.py' -v
 python scripts/validate.py --links
 ```
 
-`--links` performs network checks and reports remote failures as warnings (CDNs, login walls and rate limits can block automation). `--strict-links` makes any such failure fatal. Structural/YAML/local-reference failures always fail. The GitHub Actions matrix runs Windows, Linux and macOS validation, isolated installer lifecycle tests and wrapper smoke tests; Linux also audits external links. See [validation evidence](docs/validation.md) for actual execution results and agent limitations. A text format compatibility claim is not a claim of successful runtime testing.
+Validation checks discovered packages, YAML, names, versions, local paths, Markdown anchors and SVG assets. Isolated tests exercise installation, updates, uninstall, shared-root reuse, profile paths, preservation and multi-skill selection. The CI matrix runs on Windows, Ubuntu and macOS; the React lab has a separate Chromium build/test job. Remote URL errors are warnings with `--links`, fatal with `--strict-links`.
 
-Official compatibility sources consulted on 2026-12-09: [Agent Skills specification](https://agentskills.io/specification), [Codex skills](https://developers.openai.com/codex/skills/), [Antigravity skills](https://antigravity.google/docs/skills/), [Antigravity discovery](https://antigravity.google/docs/customization-discovery/), [Claude skills](https://code.claude.com/docs/en/skills), [Claude settings](https://code.claude.com/docs/en/settings), [OpenCode skills](https://opencode.ai/docs/skills/), [OpenCode config](https://opencode.ai/docs/config/) and [Hermes skills](https://hermesagent.com/docs/user-guide/features/skills).
+## Roadmap
+
+- Improve cross-agent smoke-test coverage when those agents and credentials are available.
+- Extend meaningful interaction and accessibility checks as animation patterns are added.
+- Keep discovery paths aligned with official agent documentation.
+- Accept additional independent skills only with a concrete use case, bilingual documentation and validation.
+
+No placeholder skill packages or scheduled release promises are included.
+
+## Documentation
+
+- [Frontend Motion](Frontend-Motion/README.md): React Animation, Next.js Animation, Motion/Framer Motion and supported catalogs.
+- [Install and migrate](docs/installation.md) · [Português](docs/installation.pt-BR.md).
+- [Architecture and versioning](docs/architecture.md) · [Português](docs/architecture.pt-BR.md).
+- [Validation evidence](docs/validation.md) · [Contribution guide](CONTRIBUTING.md) · [Português](CONTRIBUTING.pt-BR.md).
+- [Social preview asset and publishing instructions](docs/social-preview.md).
 
 ## License
 
-[MIT](LICENSE) covers this skill, scripts and original documentation. No third-party catalog code or animation assets are bundled. Individual snippets, runtimes and marketplace assets retain their own terms; check each selected item and preserve required notices. Free access does not imply MIT licensing or unrestricted redistribution.
+[MIT](LICENSE) for original skill instructions, scripts, documentation and demo code. Third-party libraries and selected catalog assets retain their own licenses. No marketplace assets are bundled. See each skill's source/licensing guidance before adapting external material.

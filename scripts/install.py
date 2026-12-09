@@ -9,10 +9,10 @@ import re
 import shutil
 import sys
 import tempfile
+from skills import ROOT, discover
 
-NAME = 'frontend-motion'
-SOURCE = Path(__file__).resolve().parents[1] / 'skills' / NAME
-MARKER = '.frontend-motion-install.json'
+MARKER = '.agent-skills-install.json'
+LEGACY_MARKER = '.frontend-motion-install.json'
 AGENTS = ('codex', 'antigravity', 'claude', 'opencode', 'hermes')
 
 
@@ -22,11 +22,15 @@ def expand(value):
 
 def digest(folder):
     result = {}
-    for path in sorted(folder.rglob('*')):
-        if path.is_symlink():
-            raise ValueError(f'Unexpected nested link: {path}')
-        if path.is_file() and path.name != MARKER:
-            result[str(path.relative_to(folder))] = hashlib.sha256(path.read_bytes()).hexdigest()
+    for current, dirs, files in os.walk(folder):
+        dirs[:] = sorted(d for d in dirs if d not in {'node_modules', '__pycache__', '.git', 'dist', '.venv', 'test-results'})
+        for item in [*dirs, *files]:
+            if (Path(current) / item).is_symlink():
+                raise ValueError(f'Unexpected nested link: {Path(current) / item}')
+        for filename in sorted(files):
+            path = Path(current) / filename
+            if filename not in (MARKER, LEGACY_MARKER):
+                result[path.relative_to(folder).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
     return result
 
 
@@ -59,7 +63,7 @@ def candidates(agent, home, project):
             '.gemini/skills', '.gemini/antigravity/skills')],
         'claude': [claude / 'skills'],
         'opencode': [expand(os.environ.get('OPENCODE_CONFIG_DIR', str(xdg / 'opencode'))) / 'skills',
-                     home / '.agents/skills', claude / 'skills'],
+                     home / '.agents/skills', home / '.claude/skills'],
         'hermes': [hermes / 'skills'],
     }[agent]
     if agent == 'opencode':
@@ -91,39 +95,41 @@ def candidates(agent, home, project):
     return list(dict.fromkeys(roots))
 
 
-def managed_state(dest):
+def managed_state(dest, skill):
     if dest.is_symlink():
-        return 'link' if dest.resolve() == SOURCE else 'foreign'
+        return 'link' if dest.resolve() == skill.source else 'foreign'
     if not dest.exists():
         return 'absent'
     marker = dest / MARKER
     if not marker.is_file():
+        marker = dest / LEGACY_MARKER
+    if not marker.is_file():
         return 'foreign'
     data = json.loads(marker.read_text(encoding='utf-8'))
-    if data.get('skill') != NAME:
+    if data.get('skill') != skill.name:
         return 'foreign'
-    if digest(dest) != data.get('files'):
+    old_files = {k.replace('\\', '/'): v for k, v in data.get('files', {}).items()}
+    if digest(dest) != old_files:
         return 'modified'
     return 'copy'
 
 
-def remove_owned(dest, state):
+def remove_owned(dest, state, skill):
     # Restrict recursive removal to a validated, owned leaf; never follow links.
-    if dest.name != NAME or state not in ('link', 'copy'):
+    if dest.name != skill.name or state not in ('link', 'copy'):
         raise ValueError(f'Refusing removal: {dest}')
     if state == 'link':
         dest.unlink()
     else:
-        if dest.is_symlink() or dest.resolve() != dest.absolute():
-            # Ancestor symlinks are valid; the leaf must be the verified same directory.
-            if dest.is_symlink():
-                raise ValueError(f'Changed destination: {dest}')
+        if dest.is_symlink():
+            raise ValueError(f'Changed destination: {dest}')
         shutil.rmtree(dest)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('install', 'update', 'uninstall', 'status'), nargs='?', default='install')
+    parser.add_argument('action', choices=('install', 'update', 'uninstall', 'status', 'list'), nargs='?', default='install')
+    parser.add_argument('--skill', action='append', default=[], help='Skill name, source folder, or all (default); repeat to select several')
     parser.add_argument('--agent', action='append', choices=(*AGENTS, 'all'), default=[])
     parser.add_argument('--project', type=expand, help='Project root; otherwise global scope')
     parser.add_argument('--home', type=expand, default=Path.home(), help='Home override for portable installs/tests')
@@ -131,6 +137,21 @@ def main(argv=None):
     parser.add_argument('--copy', action='store_true', help='Force synchronizable copy instead of symlink')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args(argv)
+    catalog = discover()
+    if args.action == 'list':
+        for skill in catalog.values():
+            print(f'{skill.name}\t{skill.version}\t{skill.source.name}')
+        return 0
+    selected = []
+    for name in args.skill or ['all']:
+        if name == 'all':
+            selected = list(catalog.values())
+            break
+        skill = catalog.get(name.casefold())
+        if skill is None:
+            parser.error(f'Unknown skill {name!r}; run install.py list')
+        if skill not in selected:
+            selected.append(skill)
     agents = list(AGENTS) if not args.agent or 'all' in args.agent else list(dict.fromkeys(args.agent))
     overrides = {}
     for target in args.target:
@@ -138,49 +159,47 @@ def main(argv=None):
         if key not in AGENTS or not sep or not value:
             parser.error('--target must be AGENT=SKILLS_ROOT')
         overrides[key] = expand(value)
-    if not SOURCE.joinpath('SKILL.md').is_file():
-        raise ValueError('Canonical skill source missing; run from a complete checkout')
     planned = []
-    for agent in agents:
-        roots = [overrides[agent]] if agent in overrides else candidates(agent, args.home, args.project)
-        existing = [root / NAME for root in roots if os.path.lexists(root / NAME)]
-        if len(existing) > 1 and len({json.dumps(digest(p), sort_keys=True) for p in existing}) > 1:
-            raise ValueError(f'Divergent {agent} installations found: {existing}; choose --target explicitly')
-        # Reuse an already planned shared discovery root (OpenCode/Hermes project).
-        shared = next((p for p in planned if p.parent in roots), None)
-        dest = existing[0] if existing else shared or roots[0] / NAME
-        if dest.absolute().is_relative_to(SOURCE) or SOURCE.is_relative_to(dest.absolute()) or dest.resolve() == SOURCE and not dest.is_symlink():
-            raise ValueError('Destination cannot be the canonical source')
-        print(f'{agent}: {dest}')
-        if dest not in planned:
-            planned.append(dest)
+    for skill in selected:
+        for agent in agents:
+            roots = [overrides[agent]] if agent in overrides else candidates(agent, args.home, args.project)
+            existing = [root / skill.name for root in roots if os.path.lexists(root / skill.name)]
+            if len(existing) > 1 and len({json.dumps(digest(p), sort_keys=True) for p in existing}) > 1:
+                raise ValueError(f'Divergent {agent} installations found: {existing}; choose --target explicitly')
+            shared = next((p for p, s in planned if s == skill and p.parent in roots), None)
+            dest = existing[0] if existing else shared or roots[0] / skill.name
+            if dest.absolute().is_relative_to(skill.source) or skill.source.is_relative_to(dest.absolute()) or dest.resolve() == skill.source and not dest.is_symlink():
+                raise ValueError('Destination cannot be the canonical source')
+            print(f'{agent}/{skill.name}: {dest}')
+            if (dest, skill) not in planned:
+                planned.append((dest, skill))
     # Preflight every destination before performing any mutation.
-    states = [(p, managed_state(p)) for p in planned]
-    for dest, state in states:
+    states = [(p, s, managed_state(p, s)) for p, s in planned]
+    for dest, skill, state in states:
         if state in ('foreign', 'modified') and args.action not in ('status',):
             raise ValueError(f'Preserving {state} installation: {dest}; back it up or use another --target')
-    for dest, state in states:
+    for dest, skill, state in states:
         print(f'{args.action}: {state}: {dest}')
         if args.dry_run or args.action == 'status':
             continue
         if args.action == 'uninstall':
             if state != 'absent':
-                remove_owned(dest, state)
+                remove_owned(dest, state, skill)
             continue
-        if state == 'link' or state == 'copy' and digest(dest) == digest(SOURCE):
+        if state == 'link' or state == 'copy' and digest(dest) == digest(skill.source):
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
-        staged = Path(tempfile.mkdtemp(prefix='.frontend-motion-', dir=dest.parent))
+        staged = Path(tempfile.mkdtemp(prefix=f'.{skill.name}-', dir=dest.parent))
         try:
-            payload = staged / NAME
+            payload = staged / skill.name
             if not args.copy:
                 try:
-                    payload.symlink_to(SOURCE, target_is_directory=True)
+                    payload.symlink_to(skill.source, target_is_directory=True)
                 except OSError:
                     print('Symlink unavailable; using synchronized copy')
             if not payload.is_symlink():
-                shutil.copytree(SOURCE, payload)
-                (payload / MARKER).write_text(json.dumps({'skill': NAME, 'files': digest(payload)}, indent=2), encoding='utf-8')
+                shutil.copytree(skill.source, payload, ignore=shutil.ignore_patterns('node_modules', '__pycache__', '.git', 'dist', '.venv', 'test-results'))
+                (payload / MARKER).write_text(json.dumps({'skill': skill.name, 'version': skill.version, 'files': digest(payload)}, indent=2), encoding='utf-8')
             backup = staged / 'previous'
             if state != 'absent':
                 dest.rename(backup)

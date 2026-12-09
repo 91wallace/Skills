@@ -2,7 +2,17 @@
 
 Date / Data: 2026-12-09. Evidence is updated from actual execution; no unavailable agent is marked as tested.
 
-## Local environment / Ambiente local
+## Skills monorepo / Monorepo Skills
+
+The current implementation discovers skill packages dynamically. Local validation passed with **15 Python tests** covering the prior lifecycle cases plus multiple discovered skills, selective installation/removal, all-plan preflight, legacy copy manifests, duplicate package names, exact deployed folder naming, duplicate YAML keys and broken anchors. The source package is now `Frontend-Motion/`; installed name remains `frontend-motion`. / A validação local passou com 15 testes Python, incluindo descoberta dinâmica, seleção múltipla e preservação de conteúdo.
+
+The executable React/Motion lab passed **four Chromium interaction tests**: interrupted drawer/focus restoration, keyboard tabs/live feedback, dynamic reduced-motion preference changes and mobile overflow. The Vite production build passed. Source and capture method are documented in [English](../Frontend-Motion/docs/demonstrations.md) and [Portuguese](../Frontend-Motion/docs/demonstrations.pt-BR.md). These tests do not constitute a complete accessibility audit or performance benchmark. / Quatro testes reais passaram no Chromium; não equivalem a auditoria completa ou benchmark.
+
+Cross-platform results for the migrated monorepo will be linked after its first GitHub Actions run. The earlier three-OS run below applies to the predecessor distribution and is retained as historical evidence. / Os resultados abaixo do repositório anterior são históricos, não testes da nova infraestrutura.
+
+Official references consulted for the discovery adapters: [Agent Skills specification](https://agentskills.io/specification), [Codex](https://developers.openai.com/codex/skills/), [Antigravity skills](https://antigravity.google/docs/skills/), [Antigravity discovery](https://antigravity.google/docs/customization-discovery/), [Claude skills](https://code.claude.com/docs/en/skills), [Claude settings](https://code.claude.com/docs/en/settings), [OpenCode skills](https://opencode.ai/docs/skills/), [OpenCode configuration](https://opencode.ai/docs/config/) and [Hermes skills](https://hermesagent.com/docs/user-guide/features/skills).
+
+## Predecessor distribution: local environment / Distribuição anterior
 
 - Windows, Python 3.13.17, Codex CLI 0.175.0, Antigravity CLI available.
 - Eight isolated installer tests: copy lifecycle/idempotence, shared-root deduplication, preservation of foreign/modified files, project scope/spaces, custom targets/dry-run, forced symlink fallback, platform link-or-copy lifecycle, stale-file synchronization, profile variables, legacy roots, external Hermes roots and divergent-copy protection.

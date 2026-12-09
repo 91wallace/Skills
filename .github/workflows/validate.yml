@@ -31,3 +31,19 @@ jobs:
       - name: External link audit (remote errors are warnings)
         if: runner.os == 'Linux'
         run: python scripts/validate.py --links
+  motion-example:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend-Motion/examples/motion-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Frontend-Motion/examples/motion-lab/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm test

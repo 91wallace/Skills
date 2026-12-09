@@ -43,7 +43,7 @@ class InstallTests(unittest.TestCase):
             self.run_install(action, '--agent', 'all', '--copy')
         self.assertFalse((self.home / '.config/opencode/skills/frontend-motion').exists())
         for root in ('.agents/skills', '.gemini/config/skills', '.claude/skills', '.hermes/skills'):
-            self.assertEqual(installer.digest(self.home / root / installer.NAME), installer.digest(installer.SOURCE))
+            self.assertEqual(installer.digest(self.home / root / 'frontend-motion'), installer.digest(installer.discover()['frontend-motion'].source))
         self.run_install('uninstall', '--agent', 'all')
         self.run_install('uninstall', '--agent', 'all')
         self.assertEqual(other.read_text(), 'keep')
@@ -78,23 +78,23 @@ class InstallTests(unittest.TestCase):
         self.assertFalse(target.exists())
         with patch.dict(os.environ, self.env, clear=True), patch.object(Path, 'symlink_to', side_effect=OSError('not supported')):
             installer.main(['install', *args, '--home', str(self.home)])
-        self.assertTrue((target / installer.NAME / installer.MARKER).exists())
+        self.assertTrue((target / 'frontend-motion' / installer.MARKER).exists())
         self.run_install('uninstall', *args)
 
     def test_symlink_or_platform_copy(self):
         self.run_install('install', '--agent', 'codex')
         dest = self.home / '.agents/skills/frontend-motion'
-        self.assertEqual(installer.digest(dest), installer.digest(installer.SOURCE))
+        self.assertEqual(installer.digest(dest), installer.digest(installer.discover()['frontend-motion'].source))
         self.run_install('update', '--agent', 'codex')
         self.run_install('uninstall', '--agent', 'codex')
-        self.assertTrue(installer.SOURCE.joinpath('SKILL.md').exists())
+        self.assertTrue(installer.discover()['frontend-motion'].source.joinpath('SKILL.md').exists())
 
     def test_copy_sync_removes_stale_files(self):
         self.run_install('install', '--agent', 'codex', '--copy')
         dest = self.home / '.agents/skills/frontend-motion'
         (dest / 'old.md').write_text('old upstream')
         marker = dest / installer.MARKER
-        marker.write_text(json.dumps({'skill': installer.NAME, 'files': installer.digest(dest)}))
+        marker.write_text(json.dumps({'skill': 'frontend-motion', 'files': installer.digest(dest)}))
         self.run_install('update', '--agent', 'codex', '--copy')
         self.assertFalse((dest / 'old.md').exists())
 
@@ -145,6 +145,40 @@ class InstallTests(unittest.TestCase):
                                      env=self.env, capture_output=True, text=True)
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
             self.assertFalse((self.home / '.agents/skills/frontend-motion').exists())
+
+    def test_auto_discovery_selective_and_all_skills(self):
+        # Additional package exists only inside the test's temporary directory.
+        from skills import discover
+        source_root = self.root / 'collection'
+        for folder, name, version in [('Alpha', 'alpha', '1.0.0'), ('Beta', 'beta', '2.0.0')]:
+            source = source_root / folder
+            source.mkdir(parents=True)
+            (source / 'SKILL.md').write_text(f'---\nname: {name}\ndescription: Test only\nmetadata:\n  version: "{version}"\n---\nTest fixture.\n')
+        catalog = discover(source_root)
+        with patch.dict(os.environ, self.env, clear=True), patch.object(installer, 'discover', return_value=catalog):
+            base = ['--agent', 'codex', '--copy', '--home', str(self.home)]
+            installer.main(['install', '--skill', 'alpha', *base])
+            self.assertFalse((self.home / '.agents/skills/beta').exists())
+            installer.main(['install', '--skill', 'all', *base])
+            self.assertTrue((self.home / '.agents/skills/beta/SKILL.md').exists())
+            installer.main(['uninstall', '--skill', 'alpha', *base])
+            self.assertTrue((self.home / '.agents/skills/beta/SKILL.md').exists())
+            # A modified selected skill blocks the entire plan before any new write.
+            (self.home / '.agents/skills/beta/SKILL.md').write_text('edited')
+            with self.assertRaisesRegex(ValueError, 'modified'):
+                installer.main(['install', '--skill', 'all', *base])
+            self.assertFalse((self.home / '.agents/skills/alpha').exists())
+
+    def test_legacy_copy_manifest_migration(self):
+        self.run_install('install', '--agent', 'codex', '--skill', 'frontend-motion', '--copy')
+        dest = self.home / '.agents/skills/frontend-motion'
+        marker = dest / installer.MARKER
+        data = json.loads(marker.read_text())
+        data['files'] = {k.replace('/', '\\'): v for k, v in data['files'].items()}
+        (dest / installer.LEGACY_MARKER).write_text(json.dumps(data))
+        marker.unlink()
+        self.run_install('update', '--agent', 'codex', '--skill', 'Frontend-Motion', '--copy')
+        self.run_install('uninstall', '--agent', 'codex', '--skill', 'frontend-motion')
 
 
 if __name__ == '__main__':

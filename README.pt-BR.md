@@ -1,98 +1,135 @@
-# frontend-motion
+![Skills — coleção de AI Agent Skills multiplataforma com infraestrutura compartilhada](docs/assets/banner.svg)
 
-[English](README.md) · MIT · v1.0.0
+# Skills — AI Agent Skills para múltiplos agentes
 
-Skill universal no padrão [Agent Skills](https://agentskills.io/specification), especializada exclusivamente em criar, implementar, refatorar e otimizar animações de frontend. A implementação canônica está em [skills/frontend-motion/SKILL.md](skills/frontend-motion/SKILL.md); os adaptadores de instalação não duplicam instruções por agente.
+Skills independentes e reutilizáveis para desenvolvimento assistido por IA. Uma implementação canônica por skill, ferramentas compartilhadas entre plataformas e evidências explícitas de compatibilidade.
 
-A skill altera efetivamente o código solicitado, preserva identidade visual e regras de negócio, reutiliza padrões existentes, pesquisa exemplos gratuitos e valida acessibilidade e desempenho com as ferramentas disponíveis. Não aciona automaticamente outras skills e não exige APIs proprietárias, MCP específico ou serviços pagos.
+[![Licença MIT](https://img.shields.io/github/license/91wallace/Skills)](LICENSE)
+[![CI](https://github.com/91wallace/Skills/actions/workflows/validate.yml/badge.svg)](https://github.com/91wallace/Skills/actions/workflows/validate.yml)
+[![Release mais recente](https://img.shields.io/github/v/release/91wallace/Skills?label=release)](https://github.com/91wallace/Skills/releases)
+[![Compatibilidade dos instaladores](https://img.shields.io/github/actions/workflow/status/91wallace/Skills/validate.yml?label=cross-platform%20installers)](docs/validation.md)
+[![Padrão Agent Skills](https://img.shields.io/badge/Agent_Skills-open_standard-687b55)](https://agentskills.io/specification)
 
-## Funcionalidades e tecnologias
+[Instalação rápida](#instalação-rápida) · [Catálogo](#catálogo-de-skills) · [Arquitetura](#arquitetura) · [Compatibilidade](#compatibilidade-entre-agentes) · [Documentação](#documentação) · [English](README.md)
 
-React, Next.js, TypeScript, JavaScript, Tailwind CSS, Motion (`motion/react`), Framer Motion já instalado, física de mola, AnimatePresence, layout/layoutId, Rive (`@rive-app/react-canvas`), Lottie (`lottie-react`), CSS Animations/Transitions e Web Animations API. A tecnologia acompanha a stack existente, sem impor migração.
+## Por que esta coleção existe
 
-Suporta drawers, accordions, diálogos, popovers, transições de páginas, dropdowns, tooltips, cards, listas, tabelas, botões, abas, skeletons, loaders, ícones, notificações, drag/swipe, scroll, transições de estado/entrada/saída, vetores e componentes compartilhados. As referências de [padrões](skills/frontend-motion/references/animation-patterns.md), [desempenho e acessibilidade](skills/frontend-motion/references/performance.md) e [fontes](skills/frontend-motion/references/sources.md) são carregadas sob demanda.
+Fluxos úteis de agentes frequentemente ficam presos a uma ferramenta, a arquivos de prompt dispersos ou a uma aplicação específica. Esta coleção organiza orientações de engenharia como **AI Agent Skills** independentes: instruções portáveis, referências carregadas apenas quando necessárias e instalação reproduzível entre agentes.
 
-Catálogos permanentes: [Motion Examples](https://motion.dev/examples), [Motion React](https://motion.dev/docs/react), [Motion Primitives](https://motion-primitives.com/), [React Bits](https://reactbits.dev/), [Magic UI](https://magicui.design/docs/components), [Aceternity UI](https://ui.aceternity.com/components), [Rive Marketplace](https://rive.app/marketplace/) e [LottieFiles](https://lottiefiles.com/free-animations/). Seleção por relevância, compatibilidade, custo e licença. Sem acesso web ou modelo adequado, cria uma implementação própria e informa a limitação.
+O primeiro pacote atende animações de frontend. A infraestrutura compartilhada cuida de descoberta, instalação e validação; a skill decide como implementar a animação. Essa separação permite evoluir novas skills sem duplicar instaladores nem ampliar contexto alheio à tarefa.
 
-## Instalação
+## Catálogo de skills
 
-Requisitos: Git e Python 3.10+. No Windows, o launcher `py` é aceito. PyYAML é necessário para validação e leitura de configurações YAML existentes do Hermes: `python -m pip install -r scripts/requirements-dev.txt` (Windows: `py -3 -m pip`). A instalação da skill de texto não depende de Node ou de bibliotecas de animação.
+| Skill | O que implementa | Versão | Documentação |
+| --- | --- | --- | --- |
+| **[Frontend Motion](Frontend-Motion/README.pt-BR.md)** | Animação frontend, transições React/Next.js, molas Motion React, microinterações e acessibilidade | `1.0.0` | [English](Frontend-Motion/README.md) · [Português](Frontend-Motion/README.pt-BR.md) |
 
-Clone uma vez e mantenha o checkout em local estável:
+Este é o catálogo atual completo. O instalador descobre pastas filhas imediatas com `SKILL.md`; novos pacotes não exigem cadastro fixo no código. Execute `python scripts/install.py list` para consultar o catálogo disponível.
+
+## Implementação real, comportamento visível
+
+![Demonstração React real: indicador de abas compartilhado, drawer reversível com mola e feedback acessível de botão](Frontend-Motion/assets/motion-demo.gif)
+
+Captura do [laboratório React + Motion executável](Frontend-Motion/examples/motion-lab/README.pt-BR.md), com código e testes de navegador versionados. [Prévia estática](Frontend-Motion/assets/demo-poster.png) · [Gravação WebM](Frontend-Motion/assets/motion-demo.webm) · [Método de captura](Frontend-Motion/docs/demonstrations.pt-BR.md). É uma gravação roteirizada do navegador em tempo real, não um benchmark nem prova de execução em todos os agentes.
+
+## Instalação rápida
+
+Requisitos: **Git, Python 3.10+ e PyYAML**. Node é necessário apenas para o laboratório React opcional.
 
 ```sh
-git clone https://github.com/91wallace/frontend-motion-skill.git
-cd frontend-motion-skill
+git clone https://github.com/91wallace/Skills.git
+cd Skills
 ```
 
-Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
-./scripts/install.ps1 install --agent all
+py -3 -m pip install -r scripts/requirements-dev.txt
+./scripts/install.ps1 install --skill frontend-motion --agent all
 ```
 
-Linux / macOS:
+**Linux / macOS**
 
 ```sh
-bash scripts/install.sh install --agent all
+python3 -m pip install -r scripts/requirements-dev.txt
+bash scripts/install.sh install --skill frontend-motion --agent all
 ```
 
-Instalação individual: substitua `all` por `codex`, `antigravity`, `claude`, `opencode` ou `hermes`. Repita `--agent` para selecionar vários. Antigravity CLI e IDE compartilham a instalação. O padrão sem `--agent` é instalar nas cinco famílias.
+Use `--skill all` para instalar todas. Selecione agente com `--agent codex`, `claude`, `antigravity`, `opencode` ou `hermes`; repita as opções para subconjuntos. Adicione `--project /caminho/do/repositorio` para escopo de projeto. Revise os destinos sem escrever usando `status --dry-run`.
 
-| Agente | Raiz global padrão | Raiz por projeto |
+```sh
+bash scripts/install.sh list
+bash scripts/install.sh install --skill all --agent all
+bash scripts/install.sh update --skill frontend-motion --agent all
+bash scripts/install.sh uninstall --skill frontend-motion --agent all
+```
+
+Windows: substitua por `./scripts/install.ps1`. Execute `git pull --ff-only` antes de atualizar. O [guia de instalação](docs/installation.pt-BR.md) cobre caminhos, perfis, links, cópia alternativa, proteção contra colisões, versões fixas e migração do repositório anterior.
+
+## Compatibilidade entre agentes
+
+| Agente | Invocação de Frontend Motion | Evidência |
 | --- | --- | --- |
-| Codex CLI | `~/.agents/skills` | `.agents/skills` |
-| Antigravity CLI / IDE | `~/.gemini/config/skills` | `.agents/skills` |
-| Claude Code | `~/.claude/skills` | `.claude/skills` |
-| OpenCode | `~/.config/opencode/skills` | `.opencode/skills` |
-| Hermes Agent | `~/.hermes/skills` | `.hermes/skills` |
+| **Codex CLI** | `$frontend-motion` | Descoberta/invocação confirmadas; leitura em disco bloqueada no ambiente de CLI registrado |
+| **Claude Code** | `/frontend-motion` | Suporte de formato/caminho documentado; sem teste de execução |
+| **Antigravity CLI** | `/frontend-motion` | Descoberta, expansão e leitura de referências testadas |
+| **Antigravity IDE** | `/frontend-motion` | Caminho compartilhado documentado; sem teste de execução |
+| **OpenCode** | Peça para usar `frontend-motion` | Descoberta documentada; sem teste de execução |
+| **Hermes Agent** | `/frontend-motion` | Suporte a skills documentado; sem teste de execução |
 
-Cada raiz recebe `frontend-motion/`. Instalação por projeto e opções:
+Os adaptadores atendem às cinco famílias de agentes. Isso não implica permissões equivalentes, mesmas ferramentas ou execução comprovada em todos. O badge de compatibilidade reflete o CI dos instaladores. As [evidências e fontes oficiais](docs/validation.md) distinguem distribuição e smoke tests dos agentes.
 
-```sh
-bash scripts/install.sh install --agent all --project /caminho/do/repositorio
-bash scripts/install.sh status --agent all --dry-run
-bash scripts/install.sh install --agent codex --copy
-bash scripts/install.sh install --agent hermes --target hermes=/caminho/do/perfil/skills
+## Arquitetura
+
+```text
+Skills/
+├── Frontend-Motion/
+│   ├── SKILL.md              # name: frontend-motion; metadata.version
+│   ├── references/           # Fontes, padrões e desempenho
+│   ├── README.md / README.pt-BR.md
+│   ├── CHANGELOG.md / LICENSE
+│   ├── assets/               # Identidade e capturas reais
+│   ├── docs/                 # Reprodução e evidências
+│   └── examples/motion-lab/  # React executável + testes de navegador
+├── scripts/                  # Descoberta, manutenção, validação e testes
+├── docs/                     # Instalação, arquitetura e evidências
+└── .github/workflows/        # Validação multi-OS + testes de navegador
 ```
 
-Os mesmos argumentos funcionam em `./scripts/install.ps1` e `python scripts/install.py`. No Windows use caminhos Windows entre aspas; também pode executar `py -3 scripts/install.py`.
-
-A instalação prioriza links simbólicos para o checkout canônico. Se o sistema não permitir links, usa cópia gerenciada; `--copy` força esse modo. Manifestos permitem sincronizar cópias e identificar alterações locais. Repetir instalação é idempotente. Instalações preexistentes não gerenciadas e arquivos modificados são preservados e informados: faça backup e resolva a colisão explicitamente. Somente a pasta verificada desta skill é removida; outras skills e configurações são preservadas.
-
-OpenCode reutiliza `.agents/skills` ou `.claude/skills`; Hermes reutiliza `.agents/skills` no projeto e raízes externas configuradas. O instalador evita uma pasta nativa adicional quando há instalação reconhecida existente ou planejada. Na instalação universal, OpenCode ainda poderá enxergar o mesmo conteúdo pelas raízes necessárias a Codex e Claude; ambas apontam para instruções idênticas. Cópias divergentes interrompem a verificação antes das alterações. Instalações globais e por projeto seguem a precedência de cada agente.
-
-## Perfis e caminhos alternativos
-
-Reconhece `CLAUDE_CONFIG_DIR`, `HERMES_HOME`, `XDG_CONFIG_HOME`, `OPENCODE_CONFIG_DIR` e `OPENCODE_CONFIG`. Inspeciona fontes locais do OpenCode em JSON/JSONC (array e `skills.paths` legado) e `skills.create_dir` / `skills.external_dirs` do Hermes, reutilizando instalações existentes. Detecta raízes legadas existentes do Antigravity CLI (`~/.gemini/antigravity-cli/skills`, `~/.gemini/skills`) e IDE (`~/.gemini/antigravity/skills`). Para compartilhar entre CLI e IDE, prefira a raiz padrão atual.
-
-A raiz de skills de usuário documentada para Codex é `~/.agents/skills`, independente dos perfis de configuração em `CODEX_HOME`. Selecione o perfil antes de instalar, pela variável oficial do agente, ou informe `--target AGENTE=RAIZ_DE_SKILLS` para uma raiz já configurada para descoberta. Esse parâmetro não torna qualquer pasta reconhecível. O instalador não adivinha perfis inativos nem edita políticas, configurações, confiança, plugins, catálogos de URLs ou manifestos de descoberta. Para manifestos complexos do Antigravity, fontes do OpenCode ou `--add-dir` do Claude, consulte as fontes ativas e indique a raiz explicitamente. Revise os destinos com `status --dry-run`.
-
-No Hermes, descoberta por projeto exige raiz Git e `hermes skills trust` executado no projeto; a instalação não concede confiança silenciosamente. Reinicie/recarregue o agente após instalar; no Antigravity CLI também existe `/skills reload`. Versão, políticas e caminhos personalizados podem afetar a descoberta.
-
-## Atualização e desinstalação
-
-```sh
-git pull --ff-only
-bash scripts/install.sh update --agent all
-bash scripts/install.sh uninstall --agent all
+```mermaid
+flowchart LR
+    A[Pastas com SKILL.md] --> B[Descobrir e validar metadados]
+    B --> C[Selecionar skills e agentes]
+    C --> D[Verificar destinos existentes]
+    D --> E[Link canônico ou cópia gerenciada]
+    E --> F[Agente descobre a skill pelo nome]
+    F --> G[Carregar instruções quando relevantes]
+    G --> H[Ler referências da tarefa]
+    H --> I[Implementar e validar no projeto alvo]
 ```
 
-No Windows substitua `bash scripts/install.sh` por `./scripts/install.ps1`. Repita `--project`, `--target` e o ambiente de perfil usados na instalação. Links refletem imediatamente mudanças do checkout; cópias sincronizam no update. Desinstale antes de mover/apagar o checkout, pois a propriedade dos links é verificada contra a origem canônica. Cópias com alterações locais são preservadas no update e uninstall: salve as alterações e restaure os arquivos/manifesto original ou remova manualmente a instalação específica após backup. Nenhuma limpeza de pastas alheias é executada.
+**Decisões principais:**
 
-## Invocação e exemplos
+- **Uma origem, adaptadores finos.** Bash e PowerShell chamam o mesmo motor Python; as instruções não se dividem por agente.
+- **Descoberta pelos metadados.** A capitalização da pasta é convenção do repositório. Instalar mapeia a origem para o nome exato em minúsculas exigido pelo padrão Agent Skills.
+- **Contexto progressivo.** Primeiro metadados, depois instruções ao ativar a skill e referências especializadas apenas conforme a tarefa. Documentação e dependências do exemplo não são injetadas automaticamente no prompt.
+- **Manutenção defensiva.** Manifestos identificam cópias editadas, a verificação prévia protege conteúdo externo e as atualizações preparam substituições preservando outras skills/configurações.
+- **Evolução independente.** Cada skill mantém `metadata.version`, `CHANGELOG.md` e tags `<skill-name>/v<version>`. Ferramentas compartilhadas evoluem por commits normais. [Versionamento e escolhas](docs/architecture.pt-BR.md).
 
-| Agente | Invocação |
-| --- | --- |
-| Codex CLI | `$frontend-motion Anime o drawer existente preservando seu design.` |
-| Antigravity CLI / IDE | `/frontend-motion Anime o drawer existente preservando seu design.` |
-| Claude Code | `/frontend-motion Anime o drawer existente preservando seu design.` |
-| OpenCode | Peça: `Use a skill frontend-motion para animar o drawer existente.` |
-| Hermes Agent | `/frontend-motion Anime o drawer existente preservando seu design.` |
+## Qualidade de engenharia
 
-Exemplos: “Adicione uma mola reversível ao carrinho, preservando Escape e foco”; “Use layoutId no indicador destas abas sem mudar cores”; “Otimize o reveal no scroll mobile respeitando reduced motion”; “Integre este ícone Rive local licenciado com sua máquina de estados”. Se um asset vetorial estiver ausente, a skill informa o caminho exato esperado e mantém fallback estático; não declara a animação concluída com um asset inexistente.
+| Área | Implementação concreta | Artefato verificável |
+| --- | --- | --- |
+| Engenharia de agentes de IA | Instruções com escopo e referências sob demanda | [Entrypoint](Frontend-Motion/SKILL.md) |
+| Arquitetura de software | Pacotes independentes e infraestrutura compartilhada | [Descoberta](scripts/skills.py) |
+| DX e integração multiplataforma | Mesmos argumentos em Bash/PowerShell e alternativa para links | [Instalador](scripts/install.py) |
+| Automação e CI/CD | Matriz Windows/Linux/macOS e interações reais no navegador | [Workflow](.github/workflows/validate.yml) |
+| Desempenho e acessibilidade | Transform, interrupção, teclado e preferência dinâmica de movimento | [Testes do exemplo](Frontend-Motion/examples/motion-lab/tests/interactions.spec.js) |
+| Manutenção open source | Documentação bilíngue, changelog por skill, capturas reproduzíveis e licenças | [Contribuição](CONTRIBUTING.pt-BR.md) |
 
-## Validação e compatibilidade
+São decisões e artefatos testáveis, sem alegações de adoção em produção, taxas universais de quadros ou economia medida de tokens.
+
+## Validação
 
 ```sh
 python -m pip install -r scripts/requirements-dev.txt
@@ -101,10 +138,25 @@ python -m unittest discover -s scripts -p 'test_*.py' -v
 python scripts/validate.py --links
 ```
 
-`--links` consulta URLs e informa falhas remotas como avisos, pois CDNs, login e limites podem bloquear robôs. `--strict-links` torna essas falhas fatais. Erros de estrutura, YAML e referências locais sempre falham. GitHub Actions executa matriz Windows/Linux/macOS com testes isolados de instalação e dos wrappers; Linux também verifica links externos. Consulte [evidências de validação](docs/validation.md) para resultados realmente executados. Compatibilidade de formato não equivale a teste de execução bem-sucedido.
+Valida pacotes descobertos, YAML, nomes, versões, caminhos locais, âncoras Markdown e SVGs. Testes isolados cobrem instalação, atualização, remoção, reutilização de raízes, perfis, preservação e seleção de múltiplas skills. A matriz CI roda em Windows, Ubuntu e macOS; o laboratório React possui job separado de build/testes Chromium. Falhas remotas são avisos com `--links` e fatais com `--strict-links`.
 
-Documentação oficial consultada em 2026-12-09: [Agent Skills](https://agentskills.io/specification), [Codex](https://developers.openai.com/codex/skills/), [Antigravity skills](https://antigravity.google/docs/skills/), [Antigravity discovery](https://antigravity.google/docs/customization-discovery/), [Claude skills](https://code.claude.com/docs/en/skills), [Claude settings](https://code.claude.com/docs/en/settings), [OpenCode skills](https://opencode.ai/docs/skills/), [OpenCode config](https://opencode.ai/docs/config/) e [Hermes](https://hermesagent.com/docs/user-guide/features/skills).
+## Roadmap
 
-## Licença e terceiros
+- Ampliar smoke tests entre agentes conforme executáveis e credenciais estiverem disponíveis.
+- Expandir testes de interação e acessibilidade conforme novos padrões forem adicionados.
+- Manter caminhos de descoberta alinhados à documentação oficial.
+- Aceitar novas skills independentes com caso de uso concreto, documentação bilíngue e validação.
 
-[MIT](LICENSE) para esta skill, scripts e documentação original. Nenhum código ou asset dos catálogos está empacotado. Snippets, bibliotecas, fontes e assets selecionados mantêm suas licenças específicas; verifique cada item e preserve atribuições exigidas. Acesso gratuito não significa licença MIT ou redistribuição irrestrita.
+Sem pacotes fictícios nem promessas de datas de release.
+
+## Documentação
+
+- [Frontend Motion](Frontend-Motion/README.pt-BR.md): React Animation, Next.js Animation, Motion/Framer Motion e catálogos.
+- [Instalação e migração](docs/installation.pt-BR.md) · [English](docs/installation.md).
+- [Arquitetura e versionamento](docs/architecture.pt-BR.md) · [English](docs/architecture.md).
+- [Evidências de validação](docs/validation.md) · [Contribuição](CONTRIBUTING.pt-BR.md) · [English](CONTRIBUTING.md).
+- [Imagem social e instruções de publicação](docs/social-preview.md).
+
+## Licença
+
+[MIT](LICENSE) para instruções, scripts, documentação e exemplos originais. Bibliotecas e assets de catálogos mantêm suas próprias licenças. Nenhum asset de marketplace está empacotado. Consulte a orientação de fontes/licenciamento da skill antes de adaptar material externo.

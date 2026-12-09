@@ -7,3 +7,8 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .frontend-motion-install.json
+.agent-skills-install.json
+node_modules/
+dist/
+test-results/
+playwright-report/
