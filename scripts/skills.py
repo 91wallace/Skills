@@ -2,7 +2,10 @@
 from dataclasses import dataclass
 from pathlib import Path
 import re
-import yaml
+try:
+    import yaml
+except ModuleNotFoundError as exc:
+    raise SystemExit('PyYAML required: run this Python with -m pip install -r scripts/requirements-dev.txt') from exc
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME_PATTERN = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')

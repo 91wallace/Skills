@@ -1,13 +1,20 @@
 # Arguments intentionally match install.sh and the shared Python engine.
 $ErrorActionPreference = 'Stop'
 $installer = Join-Path $PSScriptRoot 'install.py'
-if (Get-Command py -ErrorAction SilentlyContinue) {
-    & py -3 $installer @args
-} elseif (Get-Command python3 -ErrorAction SilentlyContinue) {
-    & python3 $installer @args
-} elseif (Get-Command python -ErrorAction SilentlyContinue) {
-    & python $installer @args
-} else {
-    throw 'Python 3.10+ required. Install Python, then retry.'
+$installerArgs = $args
+# Prefer the active PATH/virtualenv Python, then fall back to the Windows launcher.
+# A system may have several interpreters with different installed dependencies.
+foreach ($pythonCommand in @('python', 'python3', 'py')) {
+    if (-not (Get-Command $pythonCommand -ErrorAction SilentlyContinue)) { continue }
+    $prefixArgs = @()
+    if ($pythonCommand -eq 'py') { $prefixArgs = @('-3') }
+    try {
+        & $pythonCommand @prefixArgs -c 'import sys; assert sys.version_info >= (3, 10); import yaml' 2>$null | Out-Null
+        $ready = $LASTEXITCODE -eq 0
+    } catch { $ready = $false }
+    if ($ready) {
+        & $pythonCommand @prefixArgs $installer @installerArgs
+        exit $LASTEXITCODE
+    }
 }
-exit $LASTEXITCODE
+throw 'Python 3.10+ with PyYAML required. Use your active Python: python -m pip install -r scripts/requirements-dev.txt (or py -3 -m pip on Windows).'
