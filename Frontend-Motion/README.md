@@ -4,7 +4,7 @@
 
 Create, implement, refactor and optimize animations inside existing interfaces. A focused Agent Skill for React Animation, Next.js Animation and stack-aware UI microinteractions, distributed through the [Skills monorepo](../README.md).
 
-[![License](https://img.shields.io/github/license/91wallace/Skills)](LICENSE)
+[![License](https://img.shields.io/github/license/91wallace/Skills?cacheSeconds=60)](LICENSE)
 [![Skill version](https://img.shields.io/github/v/tag/91wallace/Skills?filter=frontend-motion%2Fv*&label=frontend-motion)](https://github.com/91wallace/Skills/releases)
 [![CI](https://github.com/91wallace/Skills/actions/workflows/validate.yml/badge.svg)](https://github.com/91wallace/Skills/actions/workflows/validate.yml)
 [![Installer compatibility](https://img.shields.io/github/actions/workflow/status/91wallace/Skills/validate.yml?label=cross-platform%20installers)](../docs/validation.md)

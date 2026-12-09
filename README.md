@@ -4,7 +4,7 @@
 
 Independent, reusable skills for AI-assisted development. One canonical implementation per skill, shared cross-platform tooling, and explicit compatibility evidence.
 
-[![MIT license](https://img.shields.io/github/license/91wallace/Skills)](LICENSE)
+[![MIT license](https://img.shields.io/github/license/91wallace/Skills?cacheSeconds=60)](LICENSE)
 [![CI](https://github.com/91wallace/Skills/actions/workflows/validate.yml/badge.svg)](https://github.com/91wallace/Skills/actions/workflows/validate.yml)
 [![Latest release](https://img.shields.io/github/v/release/91wallace/Skills?label=release)](https://github.com/91wallace/Skills/releases)
 [![Installer compatibility](https://img.shields.io/github/actions/workflow/status/91wallace/Skills/validate.yml?label=cross-platform%20installers)](docs/validation.md)

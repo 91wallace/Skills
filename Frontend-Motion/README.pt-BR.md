@@ -4,7 +4,7 @@
 
 Crie, implemente, refatore e otimize animações em interfaces existentes. Agent Skill focada em React Animation, Next.js Animation e microinterações adequadas à stack, distribuída pelo [monorepo Skills](../README.pt-BR.md).
 
-[![Licença](https://img.shields.io/github/license/91wallace/Skills)](LICENSE)
+[![Licença](https://img.shields.io/github/license/91wallace/Skills?cacheSeconds=60)](LICENSE)
 [![Versão da skill](https://img.shields.io/github/v/tag/91wallace/Skills?filter=frontend-motion%2Fv*&label=frontend-motion)](https://github.com/91wallace/Skills/releases)
 [![CI](https://github.com/91wallace/Skills/actions/workflows/validate.yml/badge.svg)](https://github.com/91wallace/Skills/actions/workflows/validate.yml)
 [![Compatibilidade dos instaladores](https://img.shields.io/github/actions/workflow/status/91wallace/Skills/validate.yml?label=cross-platform%20installers)](../docs/validation.md)
