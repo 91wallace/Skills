@@ -23,8 +23,10 @@ Date / Data: 2026-12-09. Evidence is updated from actual execution; no unavailab
 
 These smoke tests check discovery, invocation and reading of progressive references, not production animation quality or browser performance. The skill's animation workflow still requires validation within each target frontend project. / Os smoke tests verificam descoberta, invocação e leitura de referências; não comprovam desempenho de animações em projetos reais.
 
-All eight permanent catalog URLs returned HTTP 200 in the local Python link audit. The browser search tool could not fetch Motion Primitives, but the direct HTTP check succeeded. The repository clone URL was 404 before publication; it is checked again after creation. / Os oito catálogos responderam HTTP 200 na auditoria local; a URL do repositório é verificada novamente após publicação.
+All eight permanent catalog URLs returned HTTP 200 in the local Python link audit. The browser search tool could not fetch Motion Primitives, but the direct HTTP check succeeded. After publication, `python scripts/validate.py --strict-links` passed for all 18 unique URLs, including the published repository. / Após publicação, a auditoria estrita passou para as 18 URLs, incluindo o repositório.
 
 ## Automated matrix / Matriz automatizada
 
 The repository workflow validates on Windows, Ubuntu and macOS, including both wrappers where available. Published run results should be checked in GitHub Actions. Remote URLs are audited separately: blocked/rate-limited URLs are reported as warnings rather than silently treated as valid. / Consulte os resultados publicados no GitHub Actions; falhas remotas aparecem como avisos.
+
+Confirmed PASS on all three native runners: [validation run 48363247007](https://github.com/91wallace/frontend-motion-skill/actions/runs/48363247007), commit `dac1eca`. Each ran all 11 tests, YAML/structure/reference validation and PowerShell smoke checks; Linux/macOS also ran the Bash smoke check. Linux completed its external link audit. / Aprovação confirmada nos três sistemas, com 11 testes em cada um. Agent executables were not installed in CI; this matrix validates distribution and installers, not agent runtime integration.
